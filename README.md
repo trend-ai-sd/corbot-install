@@ -5,7 +5,7 @@ Installs CorBot by TREND ai on a Windows 11 Pro or Enterprise computer.
 Open **PowerShell as administrator** and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/trend-ai-sd/corbot-install/v1.0.0/install.ps1 | iex
+irm https://raw.githubusercontent.com/trend-ai-sd/corbot-install/v1.0.1/install.ps1 | iex
 ```
 
 You need a license key from TREND ai (`CB-XXXXX-XXXXX-XXXXX-XXXXX`). The installer checks the computer, asks for the
@@ -14,7 +14,7 @@ the signed CorBot release and starts it. Running the same line again is safe: fi
 
 | File | sha256 |
 |---|---|
-| `install.ps1` | `aee5278580c59c993461fcb572eb0ee12f532fa36fac612968d2145d7566ee86` |
+| `install.ps1` | `24e40cc85e5f9a602087743ce91090b4d9888fe5dcea547c8c5f49c50248ce47` |
 | `corbot-helper.mjs` | `e65ddb880bca21938c1283e97637c878f077b1c9f5074c82733a285c69d65e2c` |
 
 To check a downloaded copy: `Get-FileHash .\install.ps1 -Algorithm SHA256`.

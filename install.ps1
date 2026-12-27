@@ -1,6 +1,6 @@
-﻿<#
-CorBot installer 1.0.0 - TREND ai. Run in PowerShell as administrator:
-  irm https://raw.githubusercontent.com/trend-ai-sd/corbot-install/v1.0.0/install.ps1 | iex
+<#
+CorBot installer 1.0.1 - TREND ai. Run in PowerShell as administrator:
+  irm https://raw.githubusercontent.com/trend-ai-sd/corbot-install/v1.0.1/install.ps1 | iex
 Built from deploy/windows/installer (T-P6-11). Do not edit; run build.ps1.
 #>
 [CmdletBinding(PositionalBinding = $false)]  # "corbot help" must not bind help to -DistroName
@@ -10,7 +10,7 @@ param([switch]$Resume, [string]$DistroName = 'CorBot', [string]$DataDir = '', [P
 # T-P6-11 build-stamped settings. build.ps1 replaces the four values below in dist/install.ps1; from source they are
 # empty and the environment overrides serve local test runs (CORBOT_SERVER_URL, CORBOT_ROOT_PEM_FILE,
 # CORBOT_HELPER_FILE). The root public key is the only key here, and it stays empty until OQ-099 (no real key yet).
-$script:CorbotVersion = '1.0.0'
+$script:CorbotVersion = '1.0.1'
 $script:CorbotServerUrl = 'https://corbot-license.trend-ai.workers.dev'
 $script:CorbotHelperSha256 = 'e65ddb880bca21938c1283e97637c878f077b1c9f5074c82733a285c69d65e2c'
 $script:CorbotRootPem = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUNvd0JRWURLMlZ3QXlFQWtDZW9zRnoxanFXZC9rNWljZ1k5cUMvclRvREgwUnl5anRxcTZtY0xTcWc9Ci0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLQo='))
@@ -97,7 +97,7 @@ function Write-InstallLog {
 }
 
 # ---- src/Ui.ps1 ----
-# T-P6-11 terminal UI (spec §2): numbered steps, one result line per check, one question at a time with a default,
+# T-P6-11 terminal UI (spec section 2): numbered steps, one result line per check, one question at a time with a default,
 # progress for downloads, a spinner for waits. No logic here. Source stays ASCII; symbols are built at run time.
 
 function Test-FancyConsole {
@@ -270,7 +270,7 @@ function Wait-Until {
 }
 
 # ---- src/State.ps1 ----
-# T-P6-11 resumable install state (spec §2.5): C:\ProgramData\CorBot\install-state.json records each finished step and
+# T-P6-11 resumable install state (spec section 2.5): C:\ProgramData\CorBot\install-state.json records each finished step and
 # the choices made (distro name, data folder...). A re-run skips finished steps. Written atomically (tmp + move).
 function ConvertTo-HashtableDeep {
   param($InputObject)
@@ -404,7 +404,7 @@ function Format-MachineId {
 }
 
 # ---- src/Preflight.ps1 ----
-# T-P6-11 step 1 (spec §3): this computer and its network. Machine facts use the same field names as
+# T-P6-11 step 1 (spec section 3): this computer and its network. Machine facts use the same field names as
 # preflight.ps1 -FactsJson (T-P6-03), so recorded facts can be replayed in tests. Reads only; changes nothing.
 # Tier figures are provisional until VER-040 calibrates XS (D-311, D-351).
 
@@ -425,7 +425,7 @@ function Get-MachineFact {
 
 function Get-TierForRam {
   param([Parameter(Mandatory = $true)][double]$RamGb)
-  # The S and M figures of ch.17 §17.2 are what WSL gets, so the machine needs that plus room for Windows.
+  # The S and M figures of ch.17 section 17.2 are what WSL gets, so the machine needs that plus room for Windows.
   if ($RamGb -ge 80) { return 'M' }
   if ($RamGb -ge 40) { return 'S' }
   return 'XS'
@@ -637,7 +637,7 @@ function Invoke-StepLicense {
 }
 
 # ---- src/Wsl.ps1 ----
-# T-P6-11 steps 3-5 (spec §3): the data drive, WSL2 (with resume after the reboot it may need), .wslconfig, and the
+# T-P6-11 steps 3-5 (spec section 3): the data drive, WSL2 (with resume after the reboot it may need), .wslconfig, and the
 # Ubuntu 24.04 rootfs imported as the CorBot distro. Windows is changed only after the step says what it will do.
 
 # Pinned Ubuntu WSL image (D-351): a dated release, so a new upstream build never changes what customers get.
@@ -780,7 +780,7 @@ function Unregister-Resume {
 }
 
 function Get-WslLimit {
-  # Provisional until VER-040 (D-351): S and M take the ch.17 §17.2 figures; XS takes half the machine, at most 8 GB.
+  # Provisional until VER-040 (D-351): S and M take the ch.17 section 17.2 figures; XS takes half the machine, at most 8 GB.
   param([Parameter(Mandatory = $true)][string]$Tier, [Parameter(Mandatory = $true)][double]$RamGb, [Parameter(Mandatory = $true)][int]$Logical)
   switch ($Tier) {
     'M' { $mem = 64; $cpu = 16 }
@@ -954,7 +954,7 @@ function Initialize-Distro {
 }
 
 # ---- src/Product.ps1 ----
-# T-P6-11 steps 6-8 (spec §3): activation inside the distro with the Node helper (the machine key never leaves WSL),
+# T-P6-11 steps 6-8 (spec section 3): activation inside the distro with the Node helper (the machine key never leaves WSL),
 # the signed release download with progress, docker load and the release files, the boot task, the panel firewall
 # rule, and the wait for /health.
 
@@ -1187,7 +1187,7 @@ function Start-CorbotStack {
 }
 
 # ---- src/Setup.ps1 ----
-# T-P6-11 step 9 (spec §3, "corbot setup"): the admin bot token (hidden input, checked with getMe, proxy when Telegram
+# T-P6-11 step 9 (spec section 3, "corbot setup"): the admin bot token (hidden input, checked with getMe, proxy when Telegram
 # is blocked, D-319) and the model endpoint (key stored, worker restarted so it runs the D-318/D-336 qualification).
 # Secrets go to the app's own secrets CLI (apps/main/src/cli.ts) on stdin: never argv, never a file, never the log.
 # D-359 (OQ-107): the token is followed by "cli.js bot primary" (id and username from getMe here) and a server restart;
@@ -1441,7 +1441,7 @@ function Invoke-StepSetup {
 }
 
 # ---- src/Cli.ps1 ----
-# T-P6-11 the corbot command (spec §4): C:\Program Files\CorBot\corbot.cmd runs this same script with arguments.
+# T-P6-11 the corbot command (spec section 4): C:\Program Files\CorBot\corbot.cmd runs this same script with arguments.
 #   corbot status | setup [admin|telegram|model] | update | logs [service] | license [renew] | doctor | backup |
 #          restore | uninstall [--delete-data]
 
@@ -1794,7 +1794,7 @@ function Invoke-CorbotCommand {
 }
 
 # ---- src/Main.ps1 ----
-# T-P6-11 the order of the nine steps, and nothing else (spec §3). Every finished step is recorded and skipped on a
+# T-P6-11 the order of the nine steps, and nothing else (spec section 3). Every finished step is recorded and skipped on a
 # re-run; -Resume (the logon task after the WSL reboot) re-enters at the first unfinished step. With a corbot verb as
 # the first argument the same script is the corbot command (Cli.ps1).
 
